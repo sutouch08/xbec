@@ -95,7 +95,7 @@ class Orders extends PS_Controller
 		$sc = TRUE;
 		$ds = json_decode(file_get_contents('php://input'));
 		$CardCode = trim($ds->CardCode ?? '');
-		$orderCode = trim($ds->orderCode ?? '');
+		$orderCode = trim($ds->OrderCode ?? '');
 		$available = 0;
 		$balance = 0;
 

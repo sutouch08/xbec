@@ -476,7 +476,7 @@ async function saveAdd() {
 			}
 		} //--- check reserve limit
 
-		if (creditLimit == 1 && payment != '-1') {
+		if (saveType === 0 && creditLimit == 1 && payment != '-1') {
 			let orderCode = null;
 
 			let availableCredit = await getAvailableCredit(ds.CardCode, orderCode);
@@ -488,15 +488,20 @@ async function saveAdd() {
 
 				swal({
 					title: 'Warning!',
-					text: `คุณมีเครดิตคงเหลือไม่เพียงพอ <br/> คงเหลือ **${addCommas(availableCredit.toFixed(2))}** <br/> ยอดรวมเอกสาร **${addCommas(ds.docTotal.toFixed(2))}** <br/> ยอดที่เกินเครดิต **${addCommas(difamount.toFixed(2))}** <br/><br/>คุณต้องการบันทึกออเดอร์หรือไม่ ?`,
+					text: `คุณมีเครดิตคงเหลือไม่เพียงพอ <br/> 
+					คงเหลือ **${addCommas(availableCredit.toFixed(2))}** <br/> 
+					ยอดรวมเอกสาร **${addCommas(ds.docTotal.toFixed(2))}** <br/> 
+					ยอดที่เกินเครดิต **${addCommas(difamount.toFixed(2))}** <br/><br/>
+					คุณต้องการบันทึกออเดอร์เป็น Draft หรือไม่ ?`,
 					type: 'warning',
 					html: true,
 					showCancelButton: true,
 					cancelButtonText: 'กลับไปแก้ไข',
-					confirmButtonText: 'บันทึกออเดอร์',
+					confirmButtonText: 'Save As Draft',
 					closeOnConfirm: true
 				}, function (isConfirm) {
 					if (isConfirm) {
+						data.header.saveType = 1; // Save as draft
 						setTimeout(() => {
 							add(data);
 						}, 200);
@@ -790,7 +795,7 @@ async function saveUpdate() {
 			}
 		} //--- check reserve limit
 
-		if (creditLimit == 1 && payment != '-1') {
+		if (saveType === 0 && creditLimit == 1 && payment != '-1') {
 
 			let availableCredit = await getAvailableCredit(ds.CardCode, ds.code);
 
@@ -799,15 +804,20 @@ async function saveUpdate() {
 
 				swal({
 					title: 'Warning!',
-					text: `คุณมีเครดิตคงเหลือไม่เพียงพอ <br/> คงเหลือ **${addCommas(availableCredit.toFixed(2))}** <br/> ยอดรวมเอกสาร **${addCommas(ds.docTotal.toFixed(2))}** <br/> ยอดที่เกินเครดิต **${addCommas(difamount.toFixed(2))}** <br/><br/>คุณต้องการบันทึกออเดอร์หรือไม่ ?`,
+					text: `คุณมีเครดิตคงเหลือไม่เพียงพอ <br/> 
+					คงเหลือ **${addCommas(availableCredit.toFixed(2))}** <br/> 
+					ยอดรวมเอกสาร **${addCommas(ds.docTotal.toFixed(2))}** <br/> 
+					ยอดที่เกินเครดิต **${addCommas(difamount.toFixed(2))}** <br/><br/>
+					คุณต้องการบันทึกออเดอร์เป็น Draft หรือไม่ ?`,
 					type: 'warning',
 					html: true,
 					showCancelButton: true,
 					cancelButtonText: 'กลับไปแก้ไข',
-					confirmButtonText: 'บันทึกออเดอร์',
+					confirmButtonText: 'Save As Draft',
 					closeOnConfirm: true
 				}, function (isConfirm) {
 					if (isConfirm) {
+						data.header.saveType = 1; // Save as draft
 						setTimeout(() => {
 							update(data);
 						}, 200);

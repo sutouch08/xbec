@@ -247,7 +247,7 @@
     </tbody>
   </table>
 </script>
-<script src="<?php echo base_url(); ?>scripts/sales_order/sales_order.js?v=<?php echo date('Ymd'); ?>"></script>
+<script src="<?php echo base_url(); ?>scripts/sales_order/sales_order.js?v=<?php echo date('YmdH'); ?>"></script>
 <script>
 	$('#sale_id').select2();
 	$('#user_id').select2();
