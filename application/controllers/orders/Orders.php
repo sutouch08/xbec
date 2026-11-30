@@ -94,8 +94,7 @@ class Orders extends PS_Controller
 	{
 		$sc = TRUE;
 		$ds = json_decode(file_get_contents('php://input'));
-		$CardCode = trim($ds->CardCode ?? '');
-		$orderCode = trim($ds->OrderCode ?? '');
+		$CardCode = trim($ds->CardCode ?? '');		
 		$available = 0;
 		$balance = 0;
 
@@ -106,27 +105,23 @@ class Orders extends PS_Controller
 		{
 			$sc = FALSE;
 			$this->error = "Failed to get credit balance";
-		}
-
-
-		$used = $this->orders_model->get_credit_used($CardCode, $orderCode);
+		}	
 
 		if ($sc === TRUE)
 		{
-			$available = $balance - $used;
+			$available = $balance;
 		}
 
 		$arr = array(
 			'status' => $sc === TRUE ? 'success' : 'error',
 			'message' => $sc === TRUE ? 'success' : $this->error,
-			'balance' => $available,
-			'used' => $used
+			'balance' => $available
 		);
 
 		echo json_encode($arr);
 	}
 
-	private function get_available_credit($CardCode, $orderCode = NULL)
+	private function get_available_credit($CardCode)
 	{
 		$this->load->library('hana');
 		$this->conn = $this->hana->connect();
@@ -134,13 +129,12 @@ class Orders extends PS_Controller
 
 		if (! empty($CardCode))
 		{
-			$credit = $this->customers_model->get_credit_details($CardCode, $orderCode);
+			$credit = $this->customers_model->get_credit_details($CardCode);
 
 			if (! empty($credit))
-			{
-				$orderUsed = $this->orders_model->get_credit_used($CardCode, $orderCode);
+			{				
 				$CreditLine = floatval($credit->CreditLine);
-				$creditBalance = $CreditLine - ($credit->Balance + $credit->DNotesBal + $credit->OrdersBal + $orderUsed);
+				$creditBalance = $CreditLine - ($credit->Balance + $credit->DNotesBal + $credit->OrdersBal);
 			}
 		}
 
@@ -158,8 +152,7 @@ class Orders extends PS_Controller
 			'CreditLine' => 0.00,
 			'Balance' => 0.00,
 			'DNotesBal' => 0.00,
-			'OrdersBal' => 0.00,
-			'OrderUsed' => 0,
+			'OrdersBal' => 0.00,			
 			'CreditBalance' => 0.00
 		);
 
@@ -167,17 +160,15 @@ class Orders extends PS_Controller
 		{
 			$this->load->library('hana');
 			$this->conn = $this->hana->connect();
-			$credit = $this->customers_model->get_credit_details($CardCode, $orderCode);
-			$used = $this->orders_model->get_credit_used($CardCode, $orderCode);
+			$credit = $this->customers_model->get_credit_details($CardCode);
 
 			if (! empty($credit))
 			{
 				$res['CreditLine'] = number(floatval($credit->CreditLine), 2);
 				$res['Balance'] = number(floatval($credit->Balance), 2);
 				$res['DNotesBal'] = number(floatval($credit->DNotesBal), 2);
-				$res['OrdersBal'] = number(floatval($credit->OrdersBal), 2);
-				$res['OrderUsed'] = number($used, 2);
-				$res['CreditBalance'] = number($credit->CreditLine - ($credit->Balance + $credit->DNotesBal + $credit->OrdersBal + $used), 2);
+				$res['OrdersBal'] = number(floatval($credit->OrdersBal), 2);				
+				$res['CreditBalance'] = number($credit->CreditLine - ($credit->Balance + $credit->DNotesBal + $credit->OrdersBal), 2);
 			}
 		}
 
@@ -467,7 +458,7 @@ class Orders extends PS_Controller
 		if ($this->pm->can_edit or $this->pm->can_add)
 		{
 			$totalAmount = 0;
-			$promotions = []; //---- promotion applied list			
+			$promotions = []; //---- promotion applied list
 			$order = $this->orders_model->get($code);
 
 			if (! empty($order))
@@ -521,8 +512,8 @@ class Orders extends PS_Controller
 					}
 				}
 
-				$availableCredit = $this->get_available_credit($order->CardCode, $order->code);
-				$creditBalance = $availableCredit - $totalAmount;
+				$availableCredit = $this->get_available_credit($order->CardCode);
+				$creditBalance = $availableCredit - $order->DocTotal;
 
 				$ds = array(
 					'order' => $order,

@@ -29,13 +29,12 @@ function save(option) {
 	validateFreeItem(option);
 }
 
-async function getAvailableCredit(cardCode, orderCode) {
+async function getAvailableCredit(cardCode) {
 	let availableCredit = 0;
 
 	const url = `${HOME}get_credit_balance`;
 	const data = {
-		CardCode: cardCode,
-		OrderCode: orderCode
+		CardCode: cardCode
 	};
 
 	try {
@@ -93,12 +92,10 @@ async function getAvailableReserve(orderCode = null) {
 
 async function getCreditDetails() {
 	let cardCode = $('#CardCode').val().trim();
-	let orderCode = $('#code').val().trim();
-
+	
 	const url = `${HOME}get_credit_details`;
 	const data = {
-		CardCode: cardCode,
-		OrderCode: orderCode
+		CardCode: cardCode		
 	};
 
 	try {
@@ -476,10 +473,8 @@ async function saveAdd() {
 			}
 		} //--- check reserve limit
 
-		if (saveType === 0 && creditLimit == 1 && payment != '-1') {
-			let orderCode = null;
-
-			let availableCredit = await getAvailableCredit(ds.CardCode, orderCode);
+		if (saveType === 0 && creditLimit == 1 && payment != '-1') {			
+			let availableCredit = await getAvailableCredit(ds.CardCode);
 
 			$('#available-credit').val(addCommas(availableCredit.toFixed(2)));
 
@@ -797,7 +792,7 @@ async function saveUpdate() {
 
 		if (saveType === 0 && creditLimit == 1 && payment != '-1') {
 
-			let availableCredit = await getAvailableCredit(ds.CardCode, ds.code);
+			let availableCredit = await getAvailableCredit(ds.CardCode);
 
 			if (availableCredit < ds.docTotal) {
 				difamount = ds.docTotal - availableCredit;

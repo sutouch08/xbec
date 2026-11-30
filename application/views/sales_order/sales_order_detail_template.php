@@ -395,15 +395,11 @@
 		<tr>
 			<td class="middle">Sales Orders (4)</td>
 			<td class="middle text-right">{{OrdersBal}}</td>
-		</tr>
-		<tr>
-			<td class="middle">Web Orders (5)</td>
-			<td class="middle text-right">{{OrderUsed}}</td>
-		</tr>
+		</tr>		
 		<tr>
 			<td class="middle">
 			Available Credit <br/>
-			(1) - (2) - (3) - (4) - (5)
+			(1) - (2) - (3) - (4)
 			</td>	
 			<td class="middle text-right">{{CreditBalance}}</td>
 		</tr>
