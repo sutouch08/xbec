@@ -35,19 +35,19 @@ class Bporders extends CI_Controller
 		if ($this->close_system == 1 && $this->_SuperAdmin === FALSE)
 		{
 			redirect(base_url() . 'maintenance');
-			return;
+			exit;
 		}
 
 		if (! $this->_SuperAdmin && $this->is_expire_password($this->_user->last_pass_change))
 		{
 			redirect(base_url() . 'change_password/e');
-			return;
+			exit;
 		}
 
 		if ($this->_user->force_reset)
 		{
 			redirect(base_url() . 'change_password/f');
-			return;
+			exit;
 		}
 
 		$arr = array(
@@ -55,7 +55,7 @@ class Bporders extends CI_Controller
 			'can_view' => 1,
 			'can_edit' => 1
 		);
-
+		
 		$this->pm = (object) $arr;
 		$this->home = base_url() . 'orders/bporders';
 		$this->load->model('orders/cart_model');
@@ -81,7 +81,7 @@ class Bporders extends CI_Controller
 	{
 		$this->show_cart = TRUE;
 		$search_text = trim($this->input->post('searchBox') ?? '');
-
+				
 		$ds = array(
 			'customer' => $this->customers_model->get($this->_user->customer_code),
 			'cart' => $this->cart_model->get_customer_cart($this->_user->customer_code, $this->_user->id),
