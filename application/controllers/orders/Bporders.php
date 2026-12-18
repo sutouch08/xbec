@@ -24,7 +24,7 @@ class Bporders extends CI_Controller
 		if (empty($uid) || ! $this->user_model->verify_uid($uid))
 		{
 			redirect(base_url() . 'users/authentication');
-			return;
+			exit;
 		}
 
 		$this->_user = $this->user_model->get_user_by_uid($uid);
